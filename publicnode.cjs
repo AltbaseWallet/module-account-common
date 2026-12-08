@@ -1,4 +1,5 @@
 'use strict'
+const WALLET_USER_AGENT = 'AltbaseWallet/' + require('../../package.json').version
 const { setTimeout: delay } = require('node:timers/promises')
 const https = require('node:https')
 const { Readable } = require('node:stream')
@@ -88,7 +89,7 @@ function createTransport(network, { fetchImpl = httpsFetch, timeoutMs = 20000, c
       let pause = Math.min(250 * 2 ** attempt, 2000)
       try {
         const response = await fetchImpl(base + route, { method: 'POST', redirect: 'error', signal: controller.signal,
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'AltbaseWallet/0.1.13' }, body: JSON.stringify(body) })
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': WALLET_USER_AGENT }, body: JSON.stringify(body) })
         if (!response.ok) {
           let upstream
           try { upstream = parseJson(await responseBytes(response, 4096)) } catch { /* Never expose an upstream HTML/error body. */ }
@@ -141,7 +142,7 @@ function createTransport(network, { fetchImpl = httpsFetch, timeoutMs = 20000, c
     async broadcast(serialized) {
       if (network === 'tron') return post('/wallet/broadcasttransaction', serialized, false)
       return jsonRpc(network === 'solana' ? 'sendTransaction' : 'eth_sendRawTransaction',
-        network === 'solana' ? [serialized, { encoding: 'base64', skipPreflight: false, maxRetries: 0 }] : [serialized], false)
+        network === 'solana' ? [serialized, { encoding: 'base64', preflightCommitment: 'confirmed', skipPreflight: false, maxRetries: 0 }] : [serialized], false)
     },
   }
 }
