@@ -278,7 +278,7 @@ function createAccountPlugin(network, { dataDirectory, transport, adapter: suppl
       }
       for (const [id, other] of plans) if (other.owner === plan.owner) plans.delete(id)
       let signed
-      try { await adapter.head(); signed = await adapter.sign(plan, params.mnemonic) }
+      try { await adapter.head({ fresh: true }); signed = await adapter.sign(plan, params.mnemonic) }
       catch { return { error: 'Transfer could not be signed. Nothing was submitted.', errorCode: 'TRANSFER_NOT_SUBMITTED' } }
       const state = stateFor(plan.owner)
       const receipt = { txid: signed.txid, status: 'unknown', at: now(), to: plan.to, asset: plan.asset, symbol: plan.symbol, amount: plan.amount }
